@@ -1,0 +1,38 @@
+# Jenkins Configuration as Code: the whole server setup is this file, so it is reproducible
+# (delete the container and volume, start again, get the same Jenkins).
+jenkins:
+  systemMessage: "ci-pipeline lab. Local only, not for production."
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: ${JENKINS_ADMIN_PASSWORD:-admin}
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: http://localhost:8080/
+
+# Creates the pipeline job. It reads the `Jenkinsfile` from the book-graph repo (mounted in compose).
+jobs:
+  - script: |
+      pipelineJob('book-graph') {
+        description('Typecheck, test, build image, deploy to localhost:4001')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('file:///repos/book-graph') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+        // Poll the repo every minute for new commits (the poor man's webhook; no public URL needed).
+        triggers { scm('* * * * *') }
+      }

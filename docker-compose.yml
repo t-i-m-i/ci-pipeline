@@ -1,0 +1,15 @@
+services:
+  jenkins:
+    build: ./jenkins
+    container_name: jenkins
+    user: root                       # lets Jenkins use the Docker socket. Fine for a local lab, not for production.
+    ports:
+      - "8080:8080"                  # Jenkins UI
+    environment:
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:-admin}
+    volumes:
+      - jenkins_home:/var/jenkins_home                 # job history survives restarts
+      - /var/run/docker.sock:/var/run/docker.sock      # build and run containers on your machine
+      - ${BOOK_GRAPH_REPO:-../book-graph}:/repos/book-graph:ro   # the git repo Jenkins builds
+volumes:
+  jenkins_home:
