@@ -1,7 +1,7 @@
 # ci-pipeline
 
 A local Jenkins server, configured as code, that builds, tests and "deploys" the
-[book-graph](../book-graph) project to `localhost`. Built to learn Jenkins and compare it with GitHub Actions.
+[book-graph](https://github.com/t-i-m-i/book-graph) project to `localhost`. Built to learn Jenkins and compare it with GitHub Actions.
 
 ## Run
 
